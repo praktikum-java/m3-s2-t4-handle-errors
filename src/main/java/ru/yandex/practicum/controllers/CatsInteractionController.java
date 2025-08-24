@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import ru.yandex.practicum.exception.IncorrectCountException;
 
 import java.util.Map;
 
@@ -22,6 +23,14 @@ public class CatsInteractionController {
 
     @GetMapping("/pet")
     public Map<String, String> pet(@RequestParam(required = false) final Integer count) {
+        if (count == null) {
+            throw new IncorrectCountException("Count is not defined.");
+        }
+
+        if (count <= 0) {
+            throw new IncorrectCountException("Count is not positive number.");
+        }
+
         happiness += count;
         return Map.of("talk", "Муррр. ".repeat(count));
     }
@@ -31,15 +40,12 @@ public class CatsInteractionController {
         return Map.of("happiness", happiness);
     }
 
-    @ExceptionHandler
-    public Map<String, String> handleNegativeCount(final IllegalArgumentException e) {
-        return Map.of("error", "Передан отрицательный параметр count.");
-    }
-
-    // добавьте сюда метод handleNullableCount по обработке NullPointerException
-    @ExceptionHandler
-    public Map<String, String> handleNullableCount(final NullPointerException e) {
-        return Map.of("error", "Параметр count не указан.");
+    @ExceptionHandler()
+    public Map<String, String> handleIncorrectCount(final IncorrectCountException e) {
+        return Map.of(
+                "error", "Invalid count",
+                "errorMessage", e.getMessage()
+        );
     }
 
     // добавьте сюда метод handleError по обработке RuntimeException
