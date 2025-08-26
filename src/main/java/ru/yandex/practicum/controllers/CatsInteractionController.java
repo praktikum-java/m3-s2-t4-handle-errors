@@ -1,10 +1,12 @@
 package ru.yandex.practicum.controllers;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import ru.yandex.practicum.exception.IncorrectCountException;
 
 import java.util.Map;
@@ -35,6 +37,11 @@ public class CatsInteractionController {
         return Map.of("talk", "Муррр. ".repeat(count));
     }
 
+    @GetMapping("/feed")
+    public Map<String, Integer> feed() {
+        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Метод /feed ещё не реализован.");
+    }
+
     @GetMapping("/happiness")
     public Map<String, Integer> happiness() {
         return Map.of("happiness", happiness);
@@ -49,8 +56,4 @@ public class CatsInteractionController {
     }
 
     // добавьте сюда метод handleError по обработке RuntimeException
-    @ExceptionHandler
-    public Map<String, String> handleError(final RuntimeException e) {
-        return Map.of("error", "Произошла ошибка!");
-    }
 }
